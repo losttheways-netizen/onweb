@@ -25,88 +25,124 @@
      thumb : รูปเล็กที่ใช้แสดงในแถว thumbnail
      main  : รูปใหญ่ที่จะโชว์เมื่อเลือกตัวเลือกนี้
      name  : ชื่อสินค้า (โชว์ตรง PRODUCT)
-     price : ราคา (โชว์ตรง PRICE)
+     price : (ไม่บังคับ) ใส่เฉพาะกรณีอยากกำหนดราคาของตัวเลือกนี้เป็นพิเศษ เช่น "450 บาท"
+             ถ้าไม่ใส่ จะใช้ราคาจากตาราง PRICES ด้านล่างตามประเภทสินค้าในชื่อ
      buyUrl: ลิงก์ปุ่ม "Buy This" ของตัวเลือกนี้ (ใส่ "#" ไว้ก่อนถ้ายังไม่มีลิงก์จริง)
 
    ต้องการเพิ่ม/ลดจำนวนตัวเลือกในคอลเลกชันไหน แค่เพิ่ม/ลบสมาชิกใน array
    variants ของคอลเลกชันนั้น ระบบจะสร้างรูปเล็กให้เองอัตโนมัติ
 --------------------------------------------------------------- */
+/* ---------------------------------------------------------------
+   ส่วนที่ 1.0 : ตารางราคา (แก้ราคาที่นี่ที่เดียว!)
+   ระบบดูประเภทสินค้าจากคำในชื่อ (name) ของแต่ละตัวเลือก:
+     มีคำว่า "Long Sleeve" -> ราคา Long T-Shirt
+     มีคำว่า "Keychain"    -> ราคา Keychain
+     มีคำว่า "Tote Bag"    -> ราคา Tote Bag
+     นอกนั้น (T-Shirt)     -> ราคา T-Shirt
+   เปลี่ยนตัวเลขด้านล่าง ราคาทุกชิ้นในเว็บจะเปลี่ยนตามทั้งหมด
+--------------------------------------------------------------- */
+const PRICES = {
+  tshirt:    590,   // T-Shirt
+  longshirt: 890,   // Long Sleeve T-Shirt
+  keychain:  290,   // Keychain
+  tote:      390    // Tote Bag
+};
+
+function getPrice(variant) {
+  if (variant.price !== undefined) return variant.price;   // ราคากำหนดเองรายตัว (ใส่ "" = เว้นว่าง)
+  const n = variant.name.toLowerCase();
+  let key = "tshirt";
+  if (n.includes("long sleeve")) key = "longshirt";
+  else if (n.includes("keychain")) key = "keychain";
+  else if (n.includes("tote")) key = "tote";
+  return PRICES[key] + " บาท";
+}
+
+
 const PRODUCTS = {
   "01": {
     variants: [
-      { thumb: "images/products/01/thumb-1.jpg", main: "images/products/01/main-1.jpg", name: "CDixV Metal46 Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-2.jpg", main: "images/products/01/main-2.jpg", name: "CDixV Metal46 Keychain",  price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-3.jpg", main: "images/products/01/main-3.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-4.jpg", main: "images/products/01/main-4.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-1.jpg", main: "images/products/01/main-1.jpg", name: "CDixV Metal46 Keychain", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-2.jpg", main: "images/products/01/main-2.jpg", name: "CDixV Metal46 Keychain", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-3.jpg", main: "images/products/01/main-3.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-4.jpg", main: "images/products/01/main-4.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
       // TODO: แก้ชื่อสินค้า/ราคาให้ตรงกับรูปจริง (เพิ่มมาใหม่จากไฟล์ main-5..9 / thumb-5..9)
-      { thumb: "images/products/01/thumb-5.jpg", main: "images/products/01/main-5.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-6.jpg", main: "images/products/01/main-6.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-7.jpg", main: "images/products/01/main-7.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-8.jpg", main: "images/products/01/main-8.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/01/thumb-9.jpg", main: "images/products/01/main-9.jpg", name: "CDixV Metal46 T-Shirt", price: "690 บาท", buyUrl: "#" }
+      { thumb: "images/products/01/thumb-5.jpg", main: "images/products/01/main-5.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-6.jpg", main: "images/products/01/main-6.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-7.jpg", main: "images/products/01/main-7.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-8.jpg", main: "images/products/01/main-8.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/01/thumb-9.jpg", main: "images/products/01/main-9.jpg", name: "CDixV Metal46 T-Shirt", buyUrl: "#" }
     ]
   },
   "02": {
     variants: [
-      { thumb: "images/products/02/thumb-1.jpg", main: "images/products/02/main-1.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-2.jpg", main: "images/products/02/main-2.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-3.jpg", main: "images/products/02/main-3.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-4.jpg", main: "images/products/02/main-4.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-1.jpg", main: "images/products/02/main-1.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-2.jpg", main: "images/products/02/main-2.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-3.jpg", main: "images/products/02/main-3.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-4.jpg", main: "images/products/02/main-4.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
       // TODO: แก้ชื่อสินค้า/ราคาให้ตรงกับรูปจริง (เพิ่มมาใหม่จากไฟล์ main-5..12 / thumb-5..12)
-      { thumb: "images/products/02/thumb-5.jpg", main: "images/products/02/main-5.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-6.jpg", main: "images/products/02/main-6.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-7.jpg", main: "images/products/02/main-7.jpg", name: "WM-F5 T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-8.jpg", main: "images/products/02/main-8.jpg", name: "WM-F5 Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-9.jpg", main: "images/products/02/main-9.jpg", name: "WM-F5 Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-10.jpg", main: "images/products/02/main-10.jpg", name: "WM-F5 Tote Bag", price: "390 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-11.jpg", main: "images/products/02/main-11.jpg", name: "WM-F5 Tote Bag", price: "390 บาท", buyUrl: "#" },
-      { thumb: "images/products/02/thumb-12.jpg", main: "images/products/02/main-12.jpg", name: "WM-F5 Tote Bag", price: "390 บาท", buyUrl: "#" }
+      { thumb: "images/products/02/thumb-5.jpg", main: "images/products/02/main-5.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-6.jpg", main: "images/products/02/main-6.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-7.jpg", main: "images/products/02/main-7.jpg", name: "WM-F5 T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-8.jpg", main: "images/products/02/main-8.jpg", name: "WM-F5 Keychain", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-9.jpg", main: "images/products/02/main-9.jpg", name: "WM-F5 Keychain", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-10.jpg", main: "images/products/02/main-10.jpg", name: "WM-F5 Tote Bag", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-11.jpg", main: "images/products/02/main-11.jpg", name: "WM-F5 Tote Bag", buyUrl: "#" },
+      { thumb: "images/products/02/thumb-12.jpg", main: "images/products/02/main-12.jpg", name: "WM-F5 Tote Bag", buyUrl: "#" }
     ]
   },
   "03": {
     variants: [
-      { thumb: "images/products/03/thumb-1.jpg", main: "images/products/03/main-1.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-2.jpg", main: "images/products/03/main-2.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-3.jpg", main: "images/products/03/main-3.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-4.jpg", main: "images/products/03/main-4.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-5.jpg", main: "images/products/03/main-5.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-6.jpg", main: "images/products/03/main-6.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-7.jpg", main: "images/products/03/main-7.jpg", name: "My First Sony T-Shirt", price: "690 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-8.jpg", main: "images/products/03/main-8.jpg", name: "My First Sony Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-9.jpg", main: "images/products/03/main-9.jpg", name: "My First Sony Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-10.jpg", main: "images/products/03/main-10.jpg", name: "My First Sony Tote Bag", price: "390 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-11.jpg", main: "images/products/03/main-11.jpg", name: "My First Sony Tote Bag", price: "390 บาท", buyUrl: "#" },
-      { thumb: "images/products/03/thumb-12.jpg", main: "images/products/03/main-12.jpg", name: "My First Sony Tote Bag", price: "390 บาท", buyUrl: "#" }
+      { thumb: "images/products/03/thumb-1.jpg", main: "images/products/03/main-1.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-2.jpg", main: "images/products/03/main-2.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-3.jpg", main: "images/products/03/main-3.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-4.jpg", main: "images/products/03/main-4.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-5.jpg", main: "images/products/03/main-5.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-6.jpg", main: "images/products/03/main-6.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-7.jpg", main: "images/products/03/main-7.jpg", name: "My First Sony T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-8.jpg", main: "images/products/03/main-8.jpg", name: "My First Sony Keychain", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-9.jpg", main: "images/products/03/main-9.jpg", name: "My First Sony Keychain", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-10.jpg", main: "images/products/03/main-10.jpg", name: "My First Sony Tote Bag", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-11.jpg", main: "images/products/03/main-11.jpg", name: "My First Sony Tote Bag", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-12.jpg", main: "images/products/03/main-12.jpg", name: "My First Sony Tote Bag", buyUrl: "#" },
+      // Kids T-Shirt (รูป 13-19) — ราคาเว้นว่างไว้ก่อน เติมได้ที่ price: "xxx บาท"
+      { thumb: "images/products/03/thumb-13.jpg", main: "images/products/03/main-13.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-14.jpg", main: "images/products/03/main-14.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-15.jpg", main: "images/products/03/main-15.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-16.jpg", main: "images/products/03/main-16.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-17.jpg", main: "images/products/03/main-17.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-18.jpg", main: "images/products/03/main-18.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" },
+      { thumb: "images/products/03/thumb-19.jpg", main: "images/products/03/main-19.jpg", name: "My First Sony Kids T-Shirt", price: "", buyUrl: "#" }
     ]
   },
   "04": {
     variants: [
-      { thumb: "images/products/04/thumb-1.jpg", main: "images/products/04/main-1.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-2.jpg", main: "images/products/04/main-2.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#"},
-      { thumb: "images/products/04/thumb-3.jpg", main: "images/products/04/main-3.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-4.jpg", main: "images/products/04/main-4.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#"  },
-      { thumb: "images/products/04/thumb-5.jpg", main: "images/products/04/main-5.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-6.jpg", main: "images/products/04/main-6.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-7.jpg", main: "images/products/04/main-7.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-8.jpg", main: "images/products/04/main-8.jpg", name: "Handy Cam Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/04/thumb-9.jpg", main: "images/products/04/main-9.jpg", name: "Handy Cam Keychain", price: "250 บาท", buyUrl: "#"  },
-      { thumb: "images/products/04/thumb-10.jpg", main: "images/products/04/main-10.jpg", name: "Handy Cam Keychain", price: "250 บาท", buyUrl: "#" }
+      { thumb: "images/products/04/thumb-1.jpg", main: "images/products/04/main-1.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-2.jpg", main: "images/products/04/main-2.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#"},
+      { thumb: "images/products/04/thumb-3.jpg", main: "images/products/04/main-3.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-4.jpg", main: "images/products/04/main-4.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#"  },
+      { thumb: "images/products/04/thumb-5.jpg", main: "images/products/04/main-5.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-6.jpg", main: "images/products/04/main-6.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-7.jpg", main: "images/products/04/main-7.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-8.jpg", main: "images/products/04/main-8.jpg", name: "Handy Cam Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/04/thumb-9.jpg", main: "images/products/04/main-9.jpg", name: "Handy Cam Keychain", buyUrl: "#"  },
+      { thumb: "images/products/04/thumb-10.jpg", main: "images/products/04/main-10.jpg", name: "Handy Cam Keychain", buyUrl: "#" }
     ]
   },
   "05": {
     variants: [
-      { thumb: "images/products/05/thumb-1.jpg", main: "images/products/05/main-1.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-2.jpg", main: "images/products/05/main-2.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-3.jpg", main: "images/products/05/main-3.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-4.jpg", main: "images/products/05/main-4.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#"  },
-      { thumb: "images/products/05/thumb-5.jpg", main: "images/products/05/main-5.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-6.jpg", main: "images/products/05/main-6.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-7.jpg", main: "images/products/05/main-7.jpg", name: "Walkman-8 Long Sleeve T-Shirt", price: "790 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-8.jpg", main: "images/products/05/main-8.jpg", name: "Walkman-8 Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-9.jpg", main: "images/products/05/main-9.jpg", name: "Walkman-8 Keychain", price: "250 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-10.jpg", main: "images/products/05/main-10.jpg", name: "Walkman-8 Tote Bag", price: "390 บาท", buyUrl: "#"  },
-      { thumb: "images/products/05/thumb-11.jpg", main: "images/products/05/main-11.jpg", name: "Walkman-8 Tote Bag", price: "390 บาท", buyUrl: "#" },
-      { thumb: "images/products/05/thumb-12.jpg", main: "images/products/05/main-12.jpg", name: "Walkman-8 Tote Bag", price: "390 บาท", buyUrl: "#" }
+      { thumb: "images/products/05/thumb-1.jpg", main: "images/products/05/main-1.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-2.jpg", main: "images/products/05/main-2.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-3.jpg", main: "images/products/05/main-3.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-4.jpg", main: "images/products/05/main-4.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#"  },
+      { thumb: "images/products/05/thumb-5.jpg", main: "images/products/05/main-5.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-6.jpg", main: "images/products/05/main-6.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-7.jpg", main: "images/products/05/main-7.jpg", name: "Walkman-8 Long Sleeve T-Shirt", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-8.jpg", main: "images/products/05/main-8.jpg", name: "Walkman-8 Keychain", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-9.jpg", main: "images/products/05/main-9.jpg", name: "Walkman-8 Keychain", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-10.jpg", main: "images/products/05/main-10.jpg", name: "Walkman-8 Tote Bag", buyUrl: "#"  },
+      { thumb: "images/products/05/thumb-11.jpg", main: "images/products/05/main-11.jpg", name: "Walkman-8 Tote Bag", buyUrl: "#" },
+      { thumb: "images/products/05/thumb-12.jpg", main: "images/products/05/main-12.jpg", name: "Walkman-8 Tote Bag", buyUrl: "#" }
     ]
   }
 };
@@ -170,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initProductGalleries();
   renderStores();
   renderWallpapers();
+  initLookbook();
 });
 
 
@@ -201,7 +238,7 @@ function initProductGalleries() {
         mainImage.src = variant.main;
         mainImage.alt = variant.name;
         nameEl.textContent = variant.name;
-        priceEl.textContent = variant.price;
+        priceEl.textContent = getPrice(variant);
         if (buyLink) buyLink.href = variant.buyUrl || "#";
 
         thumbList.querySelectorAll(".thumb").forEach((t) => t.classList.remove("is-active"));
@@ -215,6 +252,13 @@ function initProductGalleries() {
 
       thumbList.appendChild(btn);
     });
+
+    // แสดงชื่อ/ราคาของตัวเลือกแรกตั้งแต่โหลดหน้า (ไม่ต้องพึ่งตัวเลขที่เขียนค้างใน index.html)
+    const first = data.variants[0];
+    if (first) {
+      nameEl.textContent = first.name;
+      priceEl.textContent = getPrice(first);
+    }
   });
 }
 
@@ -291,5 +335,46 @@ function renderWallpapers() {
       </div>
     `;
     grid.appendChild(card);
+  });
+}
+
+
+/* ---------------------------------------------------------------
+   2.4 Lookbook : เอาเมาส์ชี้ที่รูป -> ภาพเลื่อนช้าลง 50% (นุ่มนวล)
+   แก้ค่าได้ที่ HOVER_SPEED (0.5 = ช้าลงครึ่งหนึ่ง) / EASE (ยิ่งน้อยยิ่งค่อยเป็นค่อยไป)
+   ใช้เฉพาะอุปกรณ์ที่มีเมาส์ (hover) เท่านั้น
+   --------------------------------------------------------------- */
+function initLookbook() {
+  const rows = document.querySelectorAll(".lookbook-row");
+  if (!rows.length || !window.matchMedia("(hover: hover)").matches) return;
+
+  const HOVER_SPEED = 0.5;
+  const EASE = 0.08;
+
+  rows.forEach((row) => {
+    const track = row.querySelector(".lookbook-track");
+    let target = 1;
+    let current = 1;
+    let raf = null;
+
+    const step = () => {
+      current += (target - current) * EASE;
+      if (Math.abs(target - current) < 0.002) current = target;
+      track.getAnimations().forEach((anim) => (anim.playbackRate = current));
+      raf = current === target ? null : requestAnimationFrame(step);
+    };
+    const setTarget = (value) => {
+      target = value;
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+
+    row.addEventListener("pointerover", (e) => {
+      if (e.target.tagName === "IMG") setTarget(HOVER_SPEED);
+    });
+    row.addEventListener("pointerout", (e) => {
+      if (e.target.tagName === "IMG" && !(e.relatedTarget && e.relatedTarget.tagName === "IMG")) {
+        setTarget(1);
+      }
+    });
   });
 }

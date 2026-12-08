@@ -810,3 +810,196 @@ html.is-splashing {
   display: block;
 }
 
+
+
+/* ==========================================================================
+   16. LOOKBOOK - ภาพเลื่อนอัตโนมัติ 2 แถว
+   แถวบนเลื่อนขวา→ซ้าย / แถวล่างเลื่อนซ้าย→ขวา ช้าๆ วนไม่รู้จบ
+   ปรับความเร็ว: --lookbook-duration (ยิ่งมากยิ่งช้า)
+   ========================================================================== */
+.lookbook {
+  --lookbook-h: clamp(170px, 24vw, 340px);
+  --lookbook-gap: clamp(16px, 2.2vw, 30px);
+  --lookbook-duration: 130s;
+  /* สีเงาใต้รูป สลับ เหลือง → น้ำเงิน → ส้ม ไปเรื่อยๆ */
+  --lookbook-shadow-1: #ffd400;
+  --lookbook-shadow-2: #1f4fd8;
+  --lookbook-shadow-3: #fd6500;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: clamp(12px, 3vw, 36px) 0 clamp(20px, 4vw, 48px);
+}
+
+.lookbook-row {
+  overflow: hidden;
+  /* เผื่อพื้นที่ให้เงาสีดำใต้รูปไม่โดนตัด */
+  padding: 0 0 calc(var(--lookbook-gap) * 0.9);
+  margin-bottom: calc(var(--lookbook-gap) * 0.2);
+}
+
+.lookbook-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: lookbook-left var(--lookbook-duration) linear infinite;
+}
+
+.lookbook-row--bottom .lookbook-track {
+  animation-name: lookbook-right;
+}
+
+.lookbook-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--lookbook-gap);
+  padding-right: var(--lookbook-gap);
+}
+
+.lookbook-group img:nth-child(3n + 2) { box-shadow: 10px 10px 0 var(--lookbook-shadow-2); }
+.lookbook-group img:nth-child(3n + 3) { box-shadow: 10px 10px 0 var(--lookbook-shadow-3); }
+
+.lookbook-group img {
+  display: block;
+  flex-shrink: 0;
+  height: var(--lookbook-h);
+  width: auto;
+  border-radius: 0;
+  box-shadow: 10px 10px 0 var(--lookbook-shadow-1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes lookbook-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes lookbook-right {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+@media (max-width: 640px) {
+  .lookbook { --lookbook-h: clamp(150px, 42vw, 220px); --lookbook-duration: 140s; }
+  .lookbook-group img { box-shadow: 7px 7px 0 var(--lookbook-shadow-1); }
+  .lookbook-group img:nth-child(3n + 2) { box-shadow: 7px 7px 0 var(--lookbook-shadow-2); }
+  .lookbook-group img:nth-child(3n + 3) { box-shadow: 7px 7px 0 var(--lookbook-shadow-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookbook-track { animation: none; }
+  .lookbook-row { overflow-x: auto; }
+}
+
+
+/* ==========================================================================
+   17. PICKS - "คุณอาจจะชอบสิ่งนี้" การ์ดแนะนำสินค้า 3 ช่อง (อยู่ก่อน Wallpaper)
+   สี่เหลี่ยมมุมแหลม มีเงาดำคมใต้การ์ด เหมือน section Store / Wallpaper
+   ========================================================================== */
+.picks {
+  padding: clamp(48px, 8vw, 96px) var(--gutter);
+}
+
+.picks-title {
+  max-width: var(--max-width);
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  text-align: center;
+  font-family: 'IBM Plex Sans Thai', var(--font-th);   /* IBM Plex Sans Thai Bold */
+  font-weight: 700;
+  font-size: clamp(26px, 4.2vw, 38px);
+}
+
+.picks-grid {
+  max-width: 1440px;   /* กว้างกว่า section อื่น ให้การ์ดใหญ่ขึ้น */
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;   /* การ์ดชิดกัน แต่ยังเหลือพอให้เห็นเงาดำ 10px */
+}
+
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 2px solid var(--color-black);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.65);
+}
+
+.pick-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;   /* กรอบรูปสูงขึ้น */
+  overflow: hidden;
+  border-bottom: 2px solid var(--color-black);
+  background: var(--color-gray-100);
+}
+
+.pick-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ป้าย PICK 0N พื้นส้ม */
+.pick-card__tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  padding: 6px 12px;
+  background: var(--color-red);
+  color: var(--color-white);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.pick-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 30px);
+}
+
+.pick-card__name {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.2;
+}
+
+/* ข้อความประเภทสินค้า สีส้ม */
+.pick-card__type {
+  margin-top: 8px;
+  color: var(--color-red);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.pick-card__desc {
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--color-gray-700);
+}
+
+/* ดันปุ่มลงล่างสุดของการ์ด ให้ทั้ง 3 ใบอยู่ระดับเดียวกัน */
+.pick-card__btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.pick-card__desc { margin-bottom: 24px; }
+
+@media (max-width: 900px) {
+  .picks-grid { grid-template-columns: 1fr; max-width: 640px; gap: 28px; }
+}
+
+@media (max-width: 640px) {
+  .pick-card { box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.65); }
+}
