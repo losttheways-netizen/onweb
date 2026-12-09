@@ -619,15 +619,7 @@ ul.square-list {
   gap: 30px;   /* ระยะจากเส้นใต้ชื่อถึงรูป เท่ากับ padding ด้านล่างการ์ด ดูสมดุล */
 }
 
-/* สลับสีพื้นหลังการ์ด: ใบแรกสีขาว ใบถัดไปสีดำ สลับกันไปเรื่อยๆ */
-.wallpaper-card:nth-child(odd) {
-  background: var(--color-white);
-  color: var(--color-black);
-}
-.wallpaper-card:nth-child(even) {
-  background: var(--color-black);
-  color: var(--color-white);
-}
+/* สีพื้น/สีตัวหนังสือของแต่ละการ์ด กำหนดใน js/main.js (WALLPAPERS: bg, text) ให้เข้ากับรูป */
 
 .wallpaper-card__label {
   padding-bottom: 14px;
